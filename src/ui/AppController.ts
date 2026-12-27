@@ -4,6 +4,7 @@ import { ARENA_HEIGHT, ARENA_WIDTH, FIXED_DT, GameEngine } from '../engine/gameE
 import { computeSignalChainStats, PEDAL_BY_ID } from '../engine/pedals';
 import { getDailySetlistSeed } from '../engine/prng';
 import { GameRenderer } from '../engine/renderer';
+import { ThreeGameRenderer } from '../engine/threeRenderer';
 import type {
   ChallengePayload,
   GameMode,
@@ -34,6 +35,11 @@ import {
   saveSettings,
 } from '../services/storage';
 
+interface ActiveRenderer {
+  resize: (w: number, h: number) => void;
+  render: (engine: GameEngine, sound: SoundEngine) => void;
+}
+
 function escapeHtml(raw: string): string {
   return raw
     .replace(/&/g, '&amp;')
@@ -55,7 +61,7 @@ export class AppController {
   private sound = new SoundEngine();
   private cloud = new CloudSyncService();
   private engine: GameEngine;
-  private renderer: GameRenderer;
+  private renderer: ActiveRenderer;
 
   private settings: UserSettings;
   private profile: PlayerProfile;
@@ -99,6 +105,7 @@ export class AppController {
     this.profile = loadProfile();
 
     this.canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
+    const hudCanvas = document.getElementById('hud-canvas') as HTMLCanvasElement;
     this.stageShell = document.getElementById('stage-shell') as HTMLElement;
     this.hudLayer = document.getElementById('hud-layer') as HTMLElement;
     this.titleOverlay = document.getElementById('title-overlay') as HTMLElement;
@@ -107,7 +114,11 @@ export class AppController {
     this.summaryOverlay = document.getElementById('summary-overlay') as HTMLElement;
     this.touchControls = document.getElementById('touch-controls') as HTMLElement;
 
-    this.renderer = new GameRenderer(this.canvas);
+    try {
+      this.renderer = new ThreeGameRenderer(this.canvas, hudCanvas);
+    } catch {
+      this.renderer = new GameRenderer(this.canvas);
+    }
     this.engine = new GameEngine(this.sound, {
       onPedalDraft: (choices, nextChamber) => this.openPedalDraft(choices, nextChamber),
       onRunComplete: (summary) => void this.handleRunComplete(summary),
