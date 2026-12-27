@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SKYBRINK — Musical Sky-Shrine Platform Fighter | Sandy Music Lab</title>
+  <meta
+    name="description"
+    content="Play SKYBRINK by Sandy Music Lab: a skill-based musical platform fighter blending knockback ring-outs, relic tools, rhythm parries, dynamic multi-track audio, and guitar pedalboard synergies."
+  />
+  <meta property="og:title" content="SKYBRINK — Musical Sky-Shrine Platform Fighter" />
+  <meta
+    property="og:description"
+    content="Knockback ring-outs, hookshot recoveries, rhythm parries, and guitar pedalboard builds. Play Daily Setlist, race live ghosts, and climb the leaderboard."
+  />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#040d1d" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23040d1d'/%3E%3Cpath d='M32 8L49 24L32 56L15 24Z' stroke='%23ffd27a' stroke-width='3.5' fill='rgba(245,179,53,0.16)'/%3E%3Cpath d='M32 15V48' stroke='%235aaeff' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M22 25H42' stroke='%23ffd27a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Brand Navigation (auto-hidden in ?embed=1 mode) -->
+    <header id="brand-bar" class="brand-bar" aria-label="Site navigation">
+      <div class="brand-left">
+        <a
+          class="brand-home"
+          href="https://sandymusiclab.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Back to Sandy Music Lab"
+        >
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 64 64" fill="none">
+              <path d="M32 8L49 24L32 56L15 24L32 8Z" stroke="#ffd27a" stroke-width="4" fill="rgba(245,179,53,0.16)"/>
+              <path d="M32 15V48" stroke="#5aaeff" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M22 25H42" stroke="#ffd27a" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-word">SKYBRINK</span>
+        </a>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <a
+          class="brand-sublink"
+          href="https://sandymusiclab.com/tools/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Sandy Music Lab
+        </a>
+      </div>
+
+      <div class="brand-actions">
+        <button id="btn-leaderboard" class="nav-btn" type="button">
+          <span class="nav-label">Leaderboard</span>
+        </button>
+        <button id="btn-store" class="nav-btn nav-btn-gold" type="button">
+          <span class="nav-label">Armory</span>
+          <span id="founder-badge-nav" class="mini-pill" hidden>PRO</span>
+        </button>
+        <button id="btn-embed-info" class="nav-btn" type="button">
+          <span class="nav-label">Share / Embed</span>
+        </button>
+        <button id="btn-settings" class="nav-btn icon-only" type="button" aria-label="Audio and controls settings" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <button id="btn-auth" class="nav-btn nav-btn-auth" type="button">
+          <span id="auth-label">Sign In</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Game Arena Viewport -->
+    <main id="stage-shell" class="stage-shell">
+      <canvas
+        id="game-canvas"
+        class="game-canvas"
+        width="1280"
+        height="720"
+        aria-label="SKYBRINK game arena"
+      ></canvas>
+
+      <!-- Live Combat HUD (only shown while playing) -->
+      <section id="hud-layer" class="hud-layer" aria-label="Game status" hidden>
+        <div class="hud-top">
+          <div class="hud-cluster hud-mode-cluster">
+            <span id="hud-mode-label" class="hud-kicker">DAILY SETLIST</span>
+            <div class="hud-chamber-row">
+              <strong id="hud-chamber" class="hud-chamber">Chamber 1 / 7</strong>
+              <span id="hud-bpm" class="hud-chip mono">112 BPM · D min</span>
+            </div>
+            <div class="hud-meta-row">
+              <span id="hud-timer" class="mono">00:00.0</span>
+              <span class="sep">·</span>
+              <span id="hud-score" class="mono">0 PTS</span>
+              <span id="hud-ghost-badge" class="hud-ghost-badge" hidden>GHOST LIVE</span>
+            </div>
+          </div>
+
+          <div class="hud-center-controls">
+            <button id="btn-mute" class="hud-mini-btn" type="button" aria-label="Toggle audio" title="Mute / Unmute (M)">
+              <span id="mute-icon">SFX ON</span>
+            </button>
+            <button id="btn-pause" class="hud-mini-btn" type="button" aria-label="Pause game" title="Pause (Esc)">
+              PAUSE
+            </button>
+            <button id="btn-fullscreen" class="hud-mini-btn" type="button" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+              FULL
+            </button>
+          </div>
+
+          <div class="hud-cluster hud-style-cluster">
+            <div class="style-rank-row">
+              <div class="style-rank-meta">
+                <span id="hud-style-label" class="hud-kicker">FLOW RANK</span>
+                <span id="hud-combo" class="mono style-combo">0 HIT · 0 BEAT</span>
+              </div>
+              <div id="hud-style-grade" class="style-grade" data-rank="D">D</div>
+            </div>
+            <div class="style-meter-track" aria-hidden="true">
+              <div id="hud-style-fill" class="style-meter-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Boss Health / Fracture Bar -->
+        <div id="hud-boss-bar" class="hud-boss-bar" hidden>
+          <div class="boss-header">
+            <span id="boss-name" class="boss-name">METRONOME COLOSSUS</span>
+            <span id="boss-phase" class="boss-phase mono">PHASE I · 118 BPM</span>
+          </div>
+          <div class="boss-track">
+            <div id="boss-hp-fill" class="boss-hp-fill"></div>
+          </div>
+        </div>
+
+        <!-- Bottom HUD: Smash Fracture %, Stocks, Relics, Chords & Pedalboard Chain -->
+        <div class="hud-bottom">
+          <!-- Player Smash Card -->
+          <div class="fighter-card">
+            <div class="fighter-card-head">
+              <span class="fighter-name">VALE KNIGHT</span>
+              <div id="hud-stocks" class="stocks-row" aria-label="Remaining stocks"></div>
+            </div>
+            <div class="fighter-pct-row">
+              <span id="hud-fracture" class="fracture-pct mono">0%</span>
+              <div class="shield-gauge-wrap">
+                <span class="micro-label">AEGIS</span>
+                <div class="gauge-bar">
+                  <div id="hud-shield-fill" class="gauge-fill gauge-cobalt"></div>
+                </div>
+                <span class="micro-label">RESONANCE</span>
+                <div class="gauge-bar">
+                  <div id="hud-resonance-fill" class="gauge-fill gauge-gold"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Beat Sync & Ocarina Chords -->
+          <div class="chord-dock">
+            <div id="hud-beat-feedback" class="beat-feedback" aria-live="polite"></div>
+            <div class="chord-slots">
+              <button type="button" class="chord-btn" data-chord="fifth" id="chord-1" title="Power Fifth Shockwave (Key 1)">
+                <kbd>1</kbd>
+                <span class="chord-title">I–V Blast</span>
+              </button>
+              <button type="button" class="chord-btn" data-chord="minor" id="chord-2" title="Minor Rift Slow-Mo (Key 2)">
+                <kbd>2</kbd>
+                <span class="chord-title">♭III Rift</span>
+              </button>
+              <button type="button" class="chord-btn" data-chord="sus4" id="chord-3" title="Sus4 Updraft & Heal (Key 3)">
+                <kbd>3</kbd>
+                <span class="chord-title">Sus4 Gale</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Guitar Pedalboard Signal Chain -->
+          <div class="pedal-dock" aria-label="Active pedalboard signal chain">
+            <div class="pedal-dock-head">
+              <span class="micro-label">SIGNAL CHAIN</span>
+              <span id="hud-chain-mult" class="mono chain-mult">×1.00</span>
+            </div>
+            <div id="hud-pedal-strip" class="pedal-strip"></div>
+          </div>
+        </div>
+
+        <!-- Training Dojo Controls Strip -->
+        <div id="dojo-toolbar" class="dojo-toolbar" hidden>
+          <button id="dojo-toggle-hitboxes" class="hud-mini-btn" type="button">HITBOXES: ON</button>
+          <button id="dojo-spawn-imp" class="hud-mini-btn" type="button">+ IMP</button>
+          <button id="dojo-spawn-knight" class="hud-mini-btn" type="button">+ KNIGHT</button>
+          <button id="dojo-spawn-golem" class="hud-mini-btn" type="button">+ GOLEM</button>
+          <button id="dojo-reset-pct" class="hud-mini-btn" type="button">RESET %</button>
+          <span id="dojo-frame-readout" class="mono dojo-readout">LAST HIT: —</span>
+        </div>
+      </section>
+
+      <!-- Touch Controls (Mobile / Coarse Pointer Only) -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch game controls" hidden>
+        <div class="touch-left">
+          <button type="button" class="touch-pad" data-action="left" aria-label="Move left">◀</button>
+          <button type="button" class="touch-pad" data-action="down" aria-label="Down / Fast-fall">▼</button>
+          <button type="button" class="touch-pad" data-action="right" aria-label="Move right">▶</button>
+        </div>
+        <div class="touch-right">
+          <button type="button" class="touch-pad touch-jump" data-action="jump" aria-label="Jump">JUMP</button>
+          <button type="button" class="touch-pad touch-atk" data-action="attack" aria-label="Slash">SLASH</button>
+          <button type="button" class="touch-pad touch-relic" data-action="grapple" aria-label="Hookshot">HOOK</button>
+          <button type="button" class="touch-pad touch-relic" data-action="bomb" aria-label="Rune Bomb">BOMB</button>
+          <button type="button" class="touch-pad touch-shield" data-action="shield" aria-label="Parry Shield">PARRY</button>
+        </div>
+      </div>
+
+      <!-- Title / Mode Select Screen Overlay -->
+      <section id="title-overlay" class="overlay-screen" aria-labelledby="hero-title">
+        <div class="hero-card">
+          <div class="hero-header">
+            <p class="hero-eyebrow">SANDY MUSIC LAB · ORIGINAL ACTION PLATFORMER</p>
+            <h1 id="hero-title" class="hero-title">SKYBRINK</h1>
+            <p class="hero-tagline">
+              Knockback ring-outs, hookshot recoveries, on-beat rhythm parries, and a guitar pedalboard signal-chain build engine.
+            </p>
+          </div>
+
+          <div id="challenge-banner" class="challenge-banner" hidden>
+            <div class="challenge-banner-text">
+              <strong id="challenge-banner-title">GHOST CHALLENGE LOADED</strong>
+              <span id="challenge-banner-meta">Race directly against this challenger's live ghost replay.</span>
+            </div>
+            <button id="btn-play-challenge" class="btn btn-gold" type="button">Race Ghost</button>
+          </div>
+
+          <div class="mode-grid">
+            <button id="btn-start-daily" class="mode-card mode-card-primary" type="button">
+              <div class="mode-card-top">
+                <span class="mode-tag">RANKED DAILY</span>
+                <span id="daily-seed-label" class="mono mode-seed">SEED</span>
+              </div>
+              <h2 class="mode-title">Daily Setlist</h2>
+              <p class="mode-desc">
+                7 floating shrines, rising BPM progression, Colossus Warden finale, and live ghost racing on today's global seed.
+              </p>
+              <div class="mode-footer">
+                <span id="daily-best-label" class="mono">Best: —</span>
+                <span class="mode-go">Play Setlist →</span>
+              </div>
+            </button>
+
+            <button id="btn-start-endless" class="mode-card" type="button">
+              <div class="mode-card-top">
+                <span class="mode-tag mode-tag-cobalt">SPEED TRAINER</span>
+                <span class="mono mode-seed">+4 BPM / WAVE</span>
+              </div>
+              <h2 class="mode-title">Tempo Crucible</h2>
+              <p class="mode-desc">
+                Endless escalating sky-arena waves that accelerate every clear. Stack 6 tone pedals and survive the tempo climb.
+              </p>
+              <div class="mode-footer">
+                <span id="endless-best-label" class="mono">Best Wave: —</span>
+                <span class="mode-go">Enter Crucible →</span>
+              </div>
+            </button>
+
+            <button id="btn-start-dojo" class="mode-card" type="button">
+              <div class="mode-card-top">
+                <span class="mode-tag mode-tag-stone">LAB MODE</span>
+                <span class="mono mode-seed">HITBOXES + BEAT</span>
+              </div>
+              <h2 class="mode-title">Training Dojo</h2>
+              <p class="mode-desc">
+                Practice tipper slashes, down-air fret pogo spikes, bomb-jumps, and frame-accurate rhythm parries with live readouts.
+              </p>
+              <div class="mode-footer">
+                <span class="mono">Zero stakes</span>
+                <span class="mode-go">Open Dojo →</span>
+              </div>
+            </button>
+          </div>
+
+          <div class="controls-strip" aria-label="Quick keyboard controls">
+            <span><kbd>A</kbd><kbd>D</kbd> Move</span>
+            <span><kbd>W</kbd> / <kbd>Space</kbd> Jump</span>
+            <span><kbd>J</kbd> / <kbd>Click</kbd> Slash &amp; Down-Air Pogo</span>
+            <span><kbd>K</kbd> / <kbd>R-Click</kbd> Hookshot</span>
+            <span><kbd>L</kbd> Rune Bomb</span>
+            <span><kbd>Shift</kbd> Aegis Parry / Dodge</span>
+            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Chords</span>
+            <span class="gamepad-chip">Gamepad Ready</span>
+          </div>
+
+          <!-- Non-intrusive Sponsor / Ad Slot (Auto-hidden for Founder Pass holders) -->
+          <div id="lobby-ad-slot" class="ad-slot" aria-label="Sponsor slot">
+            <div class="ad-slot-inner">
+              <span class="ad-slot-kicker">SPONSOR SLOT · ADSENSE READY</span>
+              <span class="ad-slot-copy">Configure <code>VITE_ADSENSE_CLIENT_ID</code> to monetize lobby breaks, or remove ads with the Founder's Pass.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pedalboard Signal-Chain Draft Overlay (Between Chambers / Waves) -->
+      <section id="pedal-overlay" class="overlay-screen" aria-labelledby="pedal-draft-title" hidden>
+        <div class="panel-card panel-wide">
+          <div class="panel-head">
+            <div>
+              <p class="hero-eyebrow">SIGNAL CHAIN UPGRADE</p>
+              <h2 id="pedal-draft-title" class="panel-title">Draft a Tone Pedal</h2>
+            </div>
+            <div class="panel-head-actions">
+              <button id="btn-reroll-pedals" class="btn btn-subtle" type="button" hidden>
+                Reroll Draft (Rewarded Ad)
+              </button>
+              <span id="draft-chamber-next" class="mono hud-chip">NEXT: CHAMBER 2</span>
+            </div>
+          </div>
+          <p class="panel-sub">
+            Pedal order shapes your combo cascade: earlier pedals supercharge downstream delay, reverb, and clone effects (+12% resonance per upstream link).
+          </p>
+
+          <div id="pedal-choices" class="pedal-choices"></div>
+
+          <div class="current-board-box">
+            <div class="current-board-head">
+              <span class="micro-label">YOUR CURRENT PEDALBOARD (CLICK ANY TWO PEDALS TO REORDER SIGNAL CHAIN)</span>
+              <span id="draft-chain-bonus" class="mono chain-mult">Chain Resonance ×1.00</span>
+            </div>
+            <div id="draft-board-slots" class="board-slots-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pause-overlay" class="overlay-screen" aria-labelledby="pause-title" hidden>
+        <div class="panel-card panel-narrow">
+          <p class="hero-eyebrow">MATCH PAUSED</p>
+          <h2 id="pause-title" class="panel-title">Take Five</h2>
+          <div class="pause-actions">
+            <button id="btn-resume" class="btn btn-gold" type="button">Resume Run</button>
+            <button id="btn-restart" class="btn btn-cobalt" type="button">Restart Mode</button>
+            <button id="btn-pause-settings" class="btn btn-subtle" type="button">Audio &amp; Beat Offset</button>
+            <button id="btn-quit-menu" class="btn btn-ghost" type="button">Return to Title</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Run Summary / Victory / Game Over Overlay -->
+      <section id="summary-overlay" class="overlay-screen" aria-labelledby="summary-title" hidden>
+        <div class="panel-card panel-wide">
+          <div class="summary-top">
+            <div>
+              <p id="summary-kicker" class="hero-eyebrow">RUN COMPLETE</p>
+              <h2 id="summary-title" class="panel-title">Shrine Cleared</h2>
+            </div>
+            <div id="summary-medal" class="summary-medal mono">S</div>
+          </div>
+
+          <div class="summary-stats">
+            <div class="stat-box">
+              <span class="micro-label">SCORE</span>
+              <strong id="sum-score" class="mono stat-val">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="micro-label">TIME</span>
+              <strong id="sum-time" class="mono stat-val">00:00.0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="micro-label">RING-OUTS</span>
+              <strong id="sum-kos" class="mono stat-val">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="micro-label">ON-BEAT RATE</span>
+              <strong id="sum-beat" class="mono stat-val">0%</strong>
+            </div>
+            <div class="stat-box">
+              <span class="micro-label">PERFECT PARRIES</span>
+              <strong id="sum-parries" class="mono stat-val">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="micro-label">MAX FLOW</span>
+              <strong id="sum-rank" class="mono stat-val">D</strong>
+            </div>
+          </div>
+
+          <div id="summary-revive-bar" class="revive-bar" hidden>
+            <div>
+              <strong>Endless Encore Revive Available</strong>
+              <p>Watch a short rewarded ad preview to recover 1 Stock at 0% Fracture and keep your pedalboard.</p>
+            </div>
+            <button id="btn-revive-ad" class="btn btn-gold" type="button">Revive (1 Left)</button>
+          </div>
+
+          <div class="summary-actions">
+            <button id="btn-play-again" class="btn btn-gold" type="button">Play Again</button>
+            <button id="btn-share-ghost" class="btn btn-cobalt" type="button">Copy Ghost Challenge Link</button>
+            <button id="btn-summary-board" class="btn btn-subtle" type="button">View Leaderboard</button>
+            <button id="btn-summary-menu" class="btn btn-ghost" type="button">Title Screen</button>
+          </div>
+          <p id="share-toast" class="share-toast" aria-live="polite"></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Native Modal Dialogs (Modern Web Guidance compliant: closedby="any", showModal, overscroll-behavior) -->
+
+    <!-- Leaderboard Dialog -->
+    <dialog id="dialog-leaderboard" class="sky-dialog" closedby="any" aria-labelledby="lb-title">
+      <div class="dialog-header">
+        <div>
+          <p class="hero-eyebrow">RANKINGS &amp; GHOST CHALLENGES</p>
+          <h1 id="lb-title" class="dialog-title">SKYBRINK Leaderboard</h1>
+        </div>
+        <form method="dialog">
+          <button class="dialog-close" type="submit" aria-label="Close leaderboard">✕</button>
+        </form>
+      </div>
+      <div class="dialog-tabs" role="tablist">
+        <button id="tab-lb-daily" class="tab-btn is-active" type="button" role="tab" aria-selected="true">Daily Setlist</button>
+        <button id="tab-lb-endless" class="tab-btn" type="button" role="tab" aria-selected="false">Tempo Crucible</button>
+      </div>
+      <p id="lb-sync-status" class="dialog-note"></p>
+      <div class="table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Player</th>
+              <th>Score</th>
+              <th>Time / Wave</th>
+              <th>Beat %</th>
+              <th>Ghost</th>
+            </tr>
+          </thead>
+          <tbody id="lb-rows"></tbody>
+        </table>
+      </div>
+    </dialog>
+
+    <!-- Armory / Store (IAP & Cosmetics) Dialog -->
+    <dialog id="dialog-store" class="sky-dialog" closedby="any" aria-labelledby="store-title">
+      <div class="dialog-header">
+        <div>
+          <p class="hero-eyebrow">COSMETIC ARMORY · ZERO PAY-TO-WIN</p>
+          <h1 id="store-title" class="dialog-title">Skybrink Armory &amp; Supporter Pass</h1>
+        </div>
+        <form method="dialog">
+          <button class="dialog-close" type="submit" aria-label="Close armory">✕</button>
+        </form>
+      </div>
+      <p id="store-mode-note" class="dialog-note"></p>
+      <div id="store-grid" class="store-grid"></div>
+    </dialog>
+
+    <!-- Settings & Audio Calibration Dialog -->
+    <dialog id="dialog-settings" class="sky-dialog sky-dialog-sm" closedby="any" aria-labelledby="settings-title">
+      <div class="dialog-header">
+        <div>
+          <p class="hero-eyebrow">AUDIO ENGINE &amp; GAMEPLAY</p>
+          <h1 id="settings-title" class="dialog-title">Settings &amp; Beat Calibration</h1>
+        </div>
+        <form method="dialog">
+          <button class="dialog-close" type="submit" aria-label="Close settings">✕</button>
+        </form>
+      </div>
+
+      <div class="settings-list">
+        <label class="setting-row">
+          <div>
+            <strong>Master Volume</strong>
+            <span class="setting-hint">Web Audio synth &amp; combat foley</span>
+          </div>
+          <div class="range-pair">
+            <input id="set-volume" type="range" min="0" max="100" step="5" value="75" />
+            <span id="set-volume-val" class="mono">75%</span>
+          </div>
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <strong>Audio Offset (Bluetooth / Speaker Sync)</strong>
+            <span class="setting-hint">Adjust beat-hit timing window (-120ms to +120ms)</span>
+          </div>
+          <div class="range-pair">
+            <input id="set-offset" type="range" min="-120" max="120" step="5" value="0" />
+            <span id="set-offset-val" class="mono">0 ms</span>
+          </div>
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <strong>Screen Shake Intensity</strong>
+            <span class="setting-hint">Respects system reduced-motion setting</span>
+          </div>
+          <div class="range-pair">
+            <input id="set-shake" type="range" min="0" max="100" step="10" value="85" />
+            <span id="set-shake-val" class="mono">85%</span>
+          </div>
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <strong>Player Callsign</strong>
+            <span class="setting-hint">Shown on leaderboards and ghost challenge links</span>
+          </div>
+          <input id="set-name" class="text-input" type="text" maxlength="18" placeholder="SkyKnight" />
+        </label>
+
+        <label class="setting-row setting-check">
+          <div>
+            <strong>Show Ghost Replay During Runs</strong>
+            <span class="setting-hint">Race your personal best or rival ghost live</span>
+          </div>
+          <input id="set-ghost" type="checkbox" checked />
+        </label>
+      </div>
+
+      <div class="dialog-footer">
+        <button id="btn-save-settings" class="btn btn-gold" type="button">Save Settings</button>
+      </div>
+    </dialog>
+
+    <!-- Share / WPX WordPress Embed Dialog -->
+    <dialog id="dialog-embed" class="sky-dialog" closedby="any" aria-labelledby="embed-title">
+      <div class="dialog-header">
+        <div>
+          <p class="hero-eyebrow">SANDYMUSICLAB.COM · WPX INTEGRATION</p>
+          <h1 id="embed-title" class="dialog-title">Embed on WordPress or Share</h1>
+        </div>
+        <form method="dialog">
+          <button class="dialog-close" type="submit" aria-label="Close embed guide">✕</button>
+        </form>
+      </div>
+      <p class="dialog-note">
+        Paste this snippet into a WordPress <strong>Custom HTML</strong> block on <code>sandymusiclab.com/skybrink/</code>, or point <code>skybrink.sandymusiclab.com</code> via CNAME to GitHub Pages.
+      </p>
+      <pre id="embed-code-block" class="code-box"></pre>
+      <div class="dialog-footer">
+        <button id="btn-copy-embed" class="btn btn-gold" type="button">Copy WordPress Embed Snippet</button>
+      </div>
+    </dialog>
+
+    <!-- Sign-In / Profile Dialog -->
+    <dialog id="dialog-auth" class="sky-dialog sky-dialog-sm" closedby="any" aria-labelledby="auth-title">
+      <div class="dialog-header">
+        <div>
+          <p class="hero-eyebrow">PLAYER PROFILE</p>
+          <h1 id="auth-title" class="dialog-title">Sign In &amp; Cloud Sync</h1>
+        </div>
+        <form method="dialog">
+          <button class="dialog-close" type="submit" aria-label="Close profile dialog">✕</button>
+        </form>
+      </div>
+      <div id="auth-body" class="auth-body"></div>
+    </dialog>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

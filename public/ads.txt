@@ -1,0 +1,4 @@
+# Ezoic & Google AdSense ads.txt template for SKYBRINK standalone/subdomain deploys
+# Note: When embedded on sandymusiclab.com/skybrink/, Ezoic manages ads.txt on your root domain automatically.
+# If deploying on a separate custom subdomain, append your Ezoic / AdSense publisher lines below:
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
