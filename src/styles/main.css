@@ -1400,49 +1400,131 @@ dialog.sky-dialog[open] {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  padding: 0 12px;
+  padding: 0 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.touch-stick-zone {
+  width: 128px;
+  height: 128px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.stick-base {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 2px solid rgba(166, 198, 245, 0.28);
+  background: radial-gradient(circle, rgba(12, 34, 70, 0.55) 0%, rgba(4, 13, 29, 0.82) 100%);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 140ms ease;
+}
+
+.touch-stick-zone.is-active .stick-base {
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 22px -6px rgba(245, 179, 53, 0.5);
+}
+
+.stick-arrow {
+  position: absolute;
+  font-size: 0.62rem;
+  color: rgba(166, 198, 245, 0.42);
+  pointer-events: none;
+}
+.stick-up { top: 8px; }
+.stick-down { bottom: 8px; }
+.stick-left { left: 9px; }
+.stick-right { right: 9px; }
+
+.stick-knob {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffd27a 0%, #f5b335 70%, #b8770b 100%);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  will-change: transform;
   pointer-events: none;
 }
 
-.touch-left,
-.touch-right {
+.touch-action-cluster {
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   gap: 8px;
   pointer-events: auto;
+  touch-action: none;
+  -webkit-touch-callout: none;
 }
 
-.touch-right {
-  display: grid;
-  grid-template-columns: repeat(3, 52px);
-  gap: 6px;
+.touch-relic-arc {
+  display: flex;
+  gap: 8px;
+}
+
+.touch-primary-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
 }
 
 .touch-pad {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 50px;
   min-height: 50px;
-  border-radius: 14px;
-  border: 1px solid var(--line-strong);
-  background: rgba(7, 26, 56, 0.78);
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+  background: rgba(7, 26, 56, 0.84);
   color: var(--ink);
-  font: 800 0.7rem/1 var(--font-mono);
-  touch-action: manipulation;
-  backdrop-filter: blur(6px);
+  font: 800 0.68rem/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  backdrop-filter: blur(8px);
+  transition: transform 90ms var(--ease-out), background-color 90ms ease;
 }
 
 .touch-atk {
-  background: rgba(245, 179, 53, 0.28);
-  border-color: var(--gold);
+  width: 68px;
+  height: 68px;
+  font-size: 0.78rem;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 210, 122, 0.45), rgba(245, 179, 53, 0.25));
+  border-color: var(--gold-bright);
   color: var(--gold-bright);
+  box-shadow: 0 6px 20px -6px rgba(245, 179, 53, 0.55);
 }
 
 .touch-jump {
-  background: rgba(90, 174, 255, 0.25);
+  width: 58px;
+  height: 58px;
+  font-size: 0.74rem;
+  background: rgba(90, 174, 255, 0.28);
   border-color: var(--cobalt);
+  color: #eef4ff;
 }
 
+.touch-shield {
+  border-color: rgba(52, 211, 153, 0.55);
+  color: var(--emerald);
+}
+
+.touch-pad.is-pressed,
 .touch-pad:active {
-  transform: scale(0.94);
-  background: rgba(245, 179, 53, 0.45);
+  transform: scale(0.92);
+  background: rgba(245, 179, 53, 0.5);
 }
 
 /* ---------- Responsive Breakpoints ---------- */
@@ -1501,12 +1583,16 @@ dialog.sky-dialog[open] {
 
   .overlay-screen {
     align-items: flex-start;
-    padding: 12px;
+    padding: 10px;
   }
 
   .hero-card,
   .panel-card {
-    padding: 16px;
+    padding: 14px;
+  }
+
+  .hero-header {
+    margin-bottom: 14px;
   }
 
   .controls-strip {
@@ -1519,7 +1605,7 @@ dialog.sky-dialog[open] {
   }
 
   .hud-layer {
-    padding: 8px 10px 136px;
+    padding: 8px 10px calc(158px + env(safe-area-inset-bottom, 0px));
   }
 
   .hud-top {
@@ -1528,11 +1614,35 @@ dialog.sky-dialog[open] {
   }
 
   .hud-cluster {
-    padding: 6px 9px;
+    padding: 5px 8px;
+  }
+
+  .hud-kicker {
+    font-size: 0.6rem;
+    margin-bottom: 2px;
+  }
+
+  .hud-chamber {
+    font-size: 0.84rem;
+  }
+
+  .hud-chip {
+    font-size: 0.68rem;
+    padding: 2px 6px;
+  }
+
+  .hud-meta-row {
+    font-size: 0.72rem;
+    margin-top: 3px;
   }
 
   .hud-style-cluster {
-    min-width: 116px;
+    min-width: 104px;
+  }
+
+  .style-grade {
+    font-size: 1.35rem;
+    min-width: 32px;
   }
 
   .hud-center-controls {
@@ -1547,21 +1657,39 @@ dialog.sky-dialog[open] {
   }
 
   .hud-bottom {
-    gap: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .fighter-card {
-    padding: 7px 10px;
+    padding: 6px 10px;
+    flex: 1 1 auto;
+  }
+
+  .fighter-name {
+    font-size: 0.68rem;
   }
 
   .fracture-pct {
-    font-size: 1.45rem;
-    min-width: 60px;
+    font-size: 1.35rem;
+    min-width: 54px;
+  }
+
+  .chord-dock {
+    flex-shrink: 0;
+  }
+
+  .chord-slots {
+    gap: 5px;
   }
 
   .chord-btn {
-    min-height: 32px;
-    padding: 0 9px;
+    min-height: 36px;
+    min-width: 36px;
+    padding: 0 8px;
+    justify-content: center;
   }
 
   .chord-btn .chord-title {

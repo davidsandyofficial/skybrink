@@ -209,19 +209,28 @@
         </div>
       </section>
 
-      <!-- Touch Controls (Mobile / Coarse Pointer Only) -->
+      <!-- Mobile-First Virtual Thumbstick + Ergonomic Action Cluster -->
       <div id="touch-controls" class="touch-controls" aria-label="Touch game controls" hidden>
-        <div class="touch-left">
-          <button type="button" class="touch-pad" data-action="left" aria-label="Move left">◀</button>
-          <button type="button" class="touch-pad" data-action="down" aria-label="Down / Fast-fall">▼</button>
-          <button type="button" class="touch-pad" data-action="right" aria-label="Move right">▶</button>
+        <div id="touch-stick-zone" class="touch-stick-zone" aria-label="Movement thumbstick">
+          <div class="stick-base">
+            <span class="stick-arrow stick-up" aria-hidden="true">▲</span>
+            <span class="stick-arrow stick-down" aria-hidden="true">▼</span>
+            <span class="stick-arrow stick-left" aria-hidden="true">◀</span>
+            <span class="stick-arrow stick-right" aria-hidden="true">▶</span>
+            <div id="touch-stick-knob" class="stick-knob"></div>
+          </div>
         </div>
-        <div class="touch-right">
-          <button type="button" class="touch-pad touch-jump" data-action="jump" aria-label="Jump">JUMP</button>
-          <button type="button" class="touch-pad touch-atk" data-action="attack" aria-label="Slash">SLASH</button>
-          <button type="button" class="touch-pad touch-relic" data-action="grapple" aria-label="Hookshot">HOOK</button>
-          <button type="button" class="touch-pad touch-relic" data-action="bomb" aria-label="Rune Bomb">BOMB</button>
-          <button type="button" class="touch-pad touch-shield" data-action="shield" aria-label="Parry Shield">PARRY</button>
+
+        <div class="touch-action-cluster">
+          <div class="touch-relic-arc">
+            <button type="button" class="touch-pad touch-relic" data-action="grapple" aria-label="Hookshot">HOOK</button>
+            <button type="button" class="touch-pad touch-relic" data-action="bomb" aria-label="Rune Bomb">BOMB</button>
+            <button type="button" class="touch-pad touch-shield" data-action="shield" aria-label="Parry Shield">PARRY</button>
+          </div>
+          <div class="touch-primary-row">
+            <button type="button" class="touch-pad touch-jump" data-action="jump" aria-label="Jump">JUMP</button>
+            <button type="button" class="touch-pad touch-atk" data-action="attack" aria-label="Slash">SLASH</button>
+          </div>
         </div>
       </div>
 

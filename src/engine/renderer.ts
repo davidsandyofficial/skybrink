@@ -47,18 +47,31 @@ export class GameRenderer {
     const cw = this.canvas.width;
     const ch = this.canvas.height;
     const beatClock = sound.getBeatClock();
+    const isPortrait = ch > cw * 1.05;
 
     ctx.save();
-    // Letterbox-free cover/contain balanced viewport transform into 1280x720 world
-    const scale = Math.min(cw / ARENA_WIDTH, ch / ARENA_HEIGHT);
-    const offsetX = (cw - ARENA_WIDTH * scale) / 2;
-    const offsetY = (ch - ARENA_HEIGHT * scale) / 2;
-
     // 1. Full-bleed atmospheric sky backdrop
     this.drawSkyBackdrop(ctx, cw, ch, engine);
 
-    ctx.translate(offsetX, offsetY);
-    ctx.scale(scale, scale);
+    // Portrait-first smart framing: zoom cleanly into the player & action so mobile phones
+    // fill the full screen instead of shrinking 1280x720 into a tiny letterboxed strip.
+    let scale: number;
+    let viewCamX = engine.camX;
+    let viewCamY = engine.camY;
+    let viewZoom = engine.camZoom;
+
+    if (isPortrait) {
+      scale = Math.max(cw / 680, ch / 1180);
+      viewZoom = Math.max(0.95, Math.min(1.18, engine.camZoom * 1.04));
+      // Follow player horizontally with gentle stage bounds, and shift slightly upward
+      // so the arena sits cleanly above the mobile thumbstick & action cluster.
+      const px = engine.player.x + engine.player.w / 2;
+      const py = engine.player.y + engine.player.h / 2;
+      viewCamX = Math.max(260, Math.min(ARENA_WIDTH - 260, px * 0.72 + engine.camX * 0.28));
+      viewCamY = Math.max(240, Math.min(520, py * 0.55 + 390 * 0.45)) + 55;
+    } else {
+      scale = Math.min(cw / ARENA_WIDTH, ch / ARENA_HEIGHT);
+    }
 
     // Apply spring camera + directional screen shake
     const shakeMag = engine.screenShake * engine.shakeScale;
@@ -66,9 +79,9 @@ export class GameRenderer {
     const sy = shakeMag > 0 ? (Math.random() - 0.5) * shakeMag * 2 : 0;
 
     ctx.save();
-    ctx.translate(ARENA_WIDTH / 2 + sx, ARENA_HEIGHT / 2 + sy);
-    ctx.scale(engine.camZoom, engine.camZoom);
-    ctx.translate(-engine.camX, -engine.camY);
+    ctx.translate(cw / 2 + sx * scale, ch / 2 + sy * scale);
+    ctx.scale(scale * viewZoom, scale * viewZoom);
+    ctx.translate(-viewCamX, -viewCamY);
 
     // 2. Distant parallax sky-shrines & clouds
     this.drawDistantMonoliths(ctx, engine);
@@ -138,26 +151,27 @@ export class GameRenderer {
 
     ctx.restore();
 
-    // 15. Off-stage Smash Magnifying Bubble (if player leaves main viewport)
+    // 15. Screen-space overlays (Beat Pocket Bar + Offstage indicator + Slow-Mo vignette)
     if (engine.running) {
-      this.drawOffstageBubble(ctx, engine.player);
-      this.drawBeatPocketBar(ctx, beatClock.beatPhase, engine.beatPulse, engine.styleRank);
+      if (!isPortrait) {
+        ctx.save();
+        const offsetX = (cw - ARENA_WIDTH * scale) / 2;
+        const offsetY = (ch - ARENA_HEIGHT * scale) / 2;
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+        this.drawOffstageBubble(ctx, engine.player);
+        ctx.restore();
+      }
+      this.drawBeatPocketBar(ctx, cw, ch, isPortrait, beatClock.beatPhase, engine.beatPulse, engine.styleRank);
     }
 
     // Slow-Mo Minor Rift subtle cobalt edge vignette
     if (engine.slowMoFrames > 0) {
-      const vig = ctx.createRadialGradient(
-        ARENA_WIDTH / 2,
-        ARENA_HEIGHT / 2,
-        240,
-        ARENA_WIDTH / 2,
-        ARENA_HEIGHT / 2,
-        740,
-      );
+      const vig = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.25, cw / 2, ch / 2, Math.max(cw, ch) * 0.65);
       vig.addColorStop(0, 'rgba(0, 126, 252, 0)');
       vig.addColorStop(1, 'rgba(0, 126, 252, 0.28)');
       ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+      ctx.fillRect(0, 0, cw, ch);
     }
 
     ctx.restore();
@@ -817,41 +831,42 @@ export class GameRenderer {
   }
 
   /**
-   * Subtle Hi-Fi RUSH-inspired converging golden beat indicator at bottom center.
+   * Subtle Hi-Fi RUSH-inspired converging golden beat indicator positioned cleanly in screen space.
    */
   private drawBeatPocketBar(
     ctx: CanvasRenderingContext2D,
+    cw: number,
+    ch: number,
+    isPortrait: boolean,
     beatPhase: number,
     beatPulse: number,
     rank: string,
   ): void {
-    const cx = ARENA_WIDTH / 2;
-    const y = ARENA_HEIGHT - 86;
-    const trackHalf = 112;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cx = cw / 2;
+    const y = isPortrait ? ch * 0.22 : ch - 84 * dpr;
+    const trackHalf = (isPortrait ? 86 : 112) * dpr;
 
     ctx.save();
-    // Base horizontal guide line
-    ctx.strokeStyle = 'rgba(166, 198, 245, 0.22)';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(166, 198, 245, 0.26)';
+    ctx.lineWidth = 2 * dpr;
     ctx.beginPath();
     ctx.moveTo(cx - trackHalf, y);
     ctx.lineTo(cx + trackHalf, y);
     ctx.stroke();
 
-    // Converging beat ticks from left & right toward center prism
     const dist = (1 - beatPhase) * trackHalf;
-    const tickAlpha = 0.25 + beatPhase * 0.75;
+    const tickAlpha = 0.28 + beatPhase * 0.72;
     ctx.fillStyle = `rgba(255, 210, 122, ${tickAlpha})`;
-    ctx.fillRect(cx - dist - 2, y - 8, 4, 16);
-    ctx.fillRect(cx + dist - 2, y - 8, 4, 16);
+    ctx.fillRect(cx - dist - 2 * dpr, y - 7 * dpr, 4 * dpr, 14 * dpr);
+    ctx.fillRect(cx + dist - 2 * dpr, y - 7 * dpr, 4 * dpr, 14 * dpr);
 
-    // Center diamond resonance pocket
-    const dSize = 8 + beatPulse * 4;
+    const dSize = (8 + beatPulse * 4) * dpr;
     ctx.translate(cx, y);
     ctx.rotate(Math.PI / 4);
     ctx.fillStyle = rank === 'S' || rank === 'SS' || rank === 'SSS' ? '#ffd27a' : '#5aaeff';
     ctx.shadowColor = '#ffd27a';
-    ctx.shadowBlur = 10 + beatPulse * 14;
+    ctx.shadowBlur = (10 + beatPulse * 14) * dpr;
     ctx.fillRect(-dSize / 2, -dSize / 2, dSize, dSize);
     ctx.restore();
   }

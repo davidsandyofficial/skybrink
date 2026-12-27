@@ -70,6 +70,9 @@ export class AppController {
   // Input state
   private keys = new Set<string>();
   private touchActive = new Set<string>();
+  private activeTouchPointers = new Map<number, string>();
+  private stickPointerId: number | null = null;
+  private stickAxis = { x: 0, y: 0 };
   private queuedPresses = new Set<string>();
   private pointerWorld = { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2, active: false };
   private prevGamepadButtons: boolean[] = [];
@@ -205,10 +208,22 @@ export class AppController {
     const dojoBar = document.getElementById('dojo-toolbar');
     if (dojoBar) dojoBar.hidden = mode !== 'dojo';
 
-    const isTouch = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768;
-    this.touchControls.hidden = !isTouch;
+    this.syncTouchControlsVisibility(true);
 
     this.engine.startRun(mode, useSeed, challenge ?? null);
+  }
+
+  private isTouchEnvironment(): boolean {
+    return (
+      window.matchMedia('(pointer: coarse)').matches ||
+      'ontouchstart' in window ||
+      navigator.maxTouchPoints > 0 ||
+      window.innerWidth <= 900
+    );
+  }
+
+  private syncTouchControlsVisibility(inMatch: boolean): void {
+    this.touchControls.hidden = !(inMatch && this.isTouchEnvironment());
   }
 
   private openPedalDraft(choices: PedalDefinition[], nextChamber: number): void {
@@ -852,11 +867,20 @@ export class AppController {
     window.addEventListener('blur', () => {
       this.keys.clear();
       this.touchActive.clear();
+      this.activeTouchPointers.clear();
+      this.resetVirtualStick();
     });
+
+    // Global first-touch audio unlock for iOS Safari & Chrome Mobile
+    const unlockOnce = () => {
+      this.sound.unlock();
+    };
+    window.addEventListener('touchstart', unlockOnce, { passive: true, once: true });
 
     // Mouse Slash (Left Click) & Hookshot (Right Click)
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     this.canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
       const rect = this.canvas.getBoundingClientRect();
       const scale = Math.min(rect.width / ARENA_WIDTH, rect.height / ARENA_HEIGHT);
       const ox = (rect.width - ARENA_WIDTH * scale) / 2;
@@ -873,26 +897,107 @@ export class AppController {
       else if (e.button === 2) this.queuedPresses.add('grapple');
     });
 
-    // Mobile Touch Controls
-    this.touchControls.querySelectorAll<HTMLButtonElement>('.touch-pad').forEach((btn) => {
-      const action = btn.dataset.action || '';
-      const down = (e: Event) => {
+    // Mobile-First Virtual Analog Thumbstick (continuous multi-touch pointer capture)
+    const stickZone = document.getElementById('touch-stick-zone');
+    const stickKnob = document.getElementById('touch-stick-knob');
+    if (stickZone && stickKnob) {
+      const updateStickFromEvent = (e: PointerEvent) => {
+        const rect = stickZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = Math.min(rect.width, rect.height) * 0.36;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        const clamped = Math.min(maxR, dist);
+        const angle = Math.atan2(dy, dx);
+        const kx = dist > 2 ? Math.cos(angle) * clamped : 0;
+        const ky = dist > 2 ? Math.sin(angle) * clamped : 0;
+        stickKnob.style.transform = `translate3d(${kx.toFixed(1)}px, ${ky.toFixed(1)}px, 0)`;
+        this.stickAxis.x = maxR > 0 ? kx / maxR : 0;
+        this.stickAxis.y = maxR > 0 ? ky / maxR : 0;
+      };
+
+      stickZone.addEventListener('pointerdown', (e) => {
+        if (this.stickPointerId !== null) return;
         e.preventDefault();
         this.sound.unlock();
+        this.stickPointerId = e.pointerId;
+        try {
+          stickZone.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore synthetic pointer events without capture
+        }
+        stickZone.classList.add('is-active');
+        updateStickFromEvent(e);
+      });
+
+      stickZone.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== this.stickPointerId) return;
+        e.preventDefault();
+        updateStickFromEvent(e);
+      });
+
+      const releaseStick = (e: PointerEvent) => {
+        if (e.pointerId !== this.stickPointerId) return;
+        e.preventDefault();
+        this.resetVirtualStick();
+      };
+      stickZone.addEventListener('pointerup', releaseStick);
+      stickZone.addEventListener('pointercancel', releaseStick);
+    }
+
+    // Mobile-First Multi-Touch Action Buttons (tracked per pointerId with haptic pulse)
+    this.touchControls.querySelectorAll<HTMLButtonElement>('.touch-pad').forEach((btn) => {
+      const action = btn.dataset.action || '';
+      const down = (e: PointerEvent) => {
+        e.preventDefault();
+        this.sound.unlock();
+        try {
+          btn.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore synthetic events
+        }
+        this.activeTouchPointers.set(e.pointerId, action);
         this.touchActive.add(action);
         this.queuedPresses.add(action);
+        btn.classList.add('is-pressed');
+        if (typeof navigator.vibrate === 'function') {
+          navigator.vibrate(action === 'attack' ? 10 : 6);
+        }
       };
-      const up = (e: Event) => {
+      const up = (e: PointerEvent) => {
         e.preventDefault();
-        this.touchActive.delete(action);
+        if (this.activeTouchPointers.get(e.pointerId) === action) {
+          this.activeTouchPointers.delete(e.pointerId);
+        }
+        const stillHeld = Array.from(this.activeTouchPointers.values()).includes(action);
+        if (!stillHeld) {
+          this.touchActive.delete(action);
+          btn.classList.remove('is-pressed');
+        }
       };
       btn.addEventListener('pointerdown', down);
       btn.addEventListener('pointerup', up);
       btn.addEventListener('pointercancel', up);
-      btn.addEventListener('pointerleave', up);
     });
 
-    window.addEventListener('resize', () => this.handleResize());
+    window.addEventListener('resize', () => {
+      this.handleResize();
+      if (this.engine.running) {
+        this.syncTouchControlsVisibility(true);
+      }
+    });
+  }
+
+  private resetVirtualStick(): void {
+    this.stickPointerId = null;
+    this.stickAxis.x = 0;
+    this.stickAxis.y = 0;
+    const stickZone = document.getElementById('touch-stick-zone');
+    const stickKnob = document.getElementById('touch-stick-knob');
+    if (stickZone) stickZone.classList.remove('is-active');
+    if (stickKnob) stickKnob.style.transform = 'translate3d(0, 0, 0)';
   }
 
   private pollInput(): InputState {
@@ -939,16 +1044,27 @@ export class AppController {
       this.prevGamepadButtons = pressedNow;
     }
 
-    const left = this.keys.has('KeyA') || this.keys.has('ArrowLeft') || this.touchActive.has('left') || gpLeft;
-    const right = this.keys.has('KeyD') || this.keys.has('ArrowRight') || this.touchActive.has('right') || gpRight;
-    const up = this.keys.has('KeyW') || this.keys.has('ArrowUp') || gpUp;
-    const down = this.keys.has('KeyS') || this.keys.has('ArrowDown') || this.touchActive.has('down') || gpDown;
+    const stickLeft = this.stickAxis.x < -0.22;
+    const stickRight = this.stickAxis.x > 0.22;
+    const stickUp = this.stickAxis.y < -0.42;
+    const stickDown = this.stickAxis.y > 0.42;
+
+    const left = this.keys.has('KeyA') || this.keys.has('ArrowLeft') || this.touchActive.has('left') || stickLeft || gpLeft;
+    const right = this.keys.has('KeyD') || this.keys.has('ArrowRight') || this.touchActive.has('right') || stickRight || gpRight;
+    const up = this.keys.has('KeyW') || this.keys.has('ArrowUp') || stickUp || gpUp;
+    const down = this.keys.has('KeyS') || this.keys.has('ArrowDown') || this.touchActive.has('down') || stickDown || gpDown;
     const jump = this.keys.has('Space') || this.keys.has('KeyW') || this.keys.has('ArrowUp') || this.touchActive.has('jump') || gpJump;
     const shield = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || this.keys.has('KeyE') || this.touchActive.has('shield') || gpShield;
 
-    // Directional aim vector for Hookshot
-    let aimX = gpAimX || (right ? 1 : left ? -1 : 0);
-    let aimY = gpAimY || (down ? 1 : up ? -1 : 0);
+    // Directional aim vector for Hookshot (prefers live analog stick or gamepad, then keys, then mouse)
+    let aimX =
+      Math.abs(this.stickAxis.x) > 0.18
+        ? this.stickAxis.x
+        : gpAimX || (right ? 1 : left ? -1 : 0);
+    let aimY =
+      Math.abs(this.stickAxis.y) > 0.18
+        ? this.stickAxis.y
+        : gpAimY || (down ? 1 : up ? -1 : 0);
     if (aimX === 0 && aimY === 0 && this.pointerWorld.active) {
       const px = this.engine.player.x + this.engine.player.w / 2;
       const py = this.engine.player.y + this.engine.player.h * 0.4;
